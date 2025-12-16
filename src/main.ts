@@ -6,7 +6,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   const config = app.get(ConfigService);
-  const port = parseInt(config.get<string>('APP_PORT') ?? '3001', 10);
+  const port = parseInt(process.env.PORT ?? config.get<string>('APP_PORT') ?? '3001', 10);
 
   await app.listen(port);
 }
