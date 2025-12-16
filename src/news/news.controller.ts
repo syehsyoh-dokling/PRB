@@ -13,12 +13,23 @@ class CreateNewsDto {
 
 @Controller('news')
 export class NewsController {
+  private toPublic(post: any) {
+    if (!post) return post;
+    const { created_by, approved_by, published_by, ...safe } = post;
+    return safe;
+  }
+
+  private ok(data: any) {
+    return { success: true, data, meta: { request_id: null } };
+  }
+
   constructor(private readonly news: NewsService) {}
 
   // PUBLIC: list published news
   @Get()
-  listPublished() {
-    return this.news.listPublished();
+  async listPublished() {
+    const items = await this.news.listPublished();
+    return this.ok(items.map((p: any) => this.toPublic(p)));
   }
 
   // PUBLIC: get one published news
@@ -26,7 +37,7 @@ export class NewsController {
   async getPublished(@Param('id') id: string) {
     const post = await this.news.getPublished(id);
     if (!post) throw new NotFoundException('news not found');
-    return post;
+    return this.ok(this.toPublic(post));
   }
 
   @Post()
@@ -57,3 +68,4 @@ export class NewsController {
     return this.news.publish(user, id);
   }
 }
+
