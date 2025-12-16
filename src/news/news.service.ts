@@ -38,7 +38,11 @@ export class NewsService {
       body: JSON.stringify(payload),
     });
 
-    if (!res.ok) return null;
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => '');
+      console.warn('[news.translate] OpenAI request failed', { status: res.status, statusText: res.statusText, body: errTxt.slice(0, 500) });
+      return null;
+    }
 
     const data: any = await res.json();
     const txt = data?.choices?.[0]?.message?.content ?? '';
@@ -133,4 +137,5 @@ export class NewsService {
     return this.repo.save(post);
   }
 }
+
 
