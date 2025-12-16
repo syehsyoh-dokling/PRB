@@ -48,10 +48,23 @@ export class NewsService {
     const txt = data?.choices?.[0]?.message?.content ?? '';
 
     try {
-      const j = JSON.parse(txt);
+      const parseAny = (s: string) => JSON.parse(s);
+      let j: any = null;
+      try {
+        j = parseAny(txt);
+      } catch {
+        const start = txt.indexOf('{');
+        const end = txt.lastIndexOf('}');
+        if (start !== -1 && end !== -1 && end > start) {
+          const sliced = txt.slice(start, end + 1);
+          j = parseAny(sliced);
+        }
+      }
+
       if (!j?.title_en || !j?.content_en) return null;
       return { title_en: String(j.title_en), content_en: String(j.content_en) };
     } catch {
+      console.warn('[news.translate] invalid JSON from model', { sample: String(txt).slice(0, 300) });
       return null;
     }
   }
@@ -137,5 +150,7 @@ export class NewsService {
     return this.repo.save(post);
   }
 }
+
+
 
 
