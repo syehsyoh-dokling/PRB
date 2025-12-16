@@ -1,0 +1,52 @@
+﻿import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+import { UploadsModule } from './uploads/uploads.module';
+import { UploadsMetaModule } from './uploads-meta/uploads-meta.module';
+import { UploadsMeta } from './uploads-meta/entities/uploads-meta.entity';
+
+import { UsersModule } from './users/users.module';
+import { User } from './users/entities/user.entity';
+
+import { AuthModule } from './auth/auth.module';
+
+import { AdminUsersController } from './admin/admin-users.controller';
+
+import { SettingsModule } from './settings/settings.module';
+import { NewsModule } from './news/news.module';
+import { Setting } from './settings/entities/setting.entity';
+import { NewsPost } from './news/entities/news-post.entity';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        type: 'postgres',
+        host: config.get<string>('DB_HOST') ?? 'localhost',
+        port: parseInt(config.get<string>('DB_PORT') ?? '5432', 10),
+        username: config.get<string>('DB_USER') ?? 'prb_user',
+        password: config.get<string>('DB_PASS') ?? 'prb_pass',
+        database: config.get<string>('DB_NAME') ?? 'prb_db',
+        entities: [UploadsMeta, User, Setting, NewsPost],
+        synchronize: true, // LOCAL ONLY
+      }),
+    }),
+
+    UploadsMetaModule,
+    UploadsModule,
+
+    UsersModule,
+    AuthModule,
+    SettingsModule,
+    NewsModule,
+  ],
+  controllers: [AdminUsersController],
+})
+export class AppModule {}
+
+
+
