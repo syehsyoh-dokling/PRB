@@ -1,0 +1,29 @@
+﻿import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
+import { PolicyRegistry } from './policy.registry';
+
+@Injectable()
+export class PolicyGuard implements CanActivate {
+  constructor(private readonly registry: PolicyRegistry) {}
+
+  canActivate(ctx: ExecutionContext): boolean {
+    const req = ctx.switchToHttp().getRequest();
+    const user = req.user;
+    const resource = req.route.path.split('/')[1]; // e.g. "news"
+    const action = req.method.toLowerCase(); // get/post/etc
+
+    const policy = this.registry.get(resource);
+    if (!policy) return true; // no policy = allow
+
+    if (typeof policy[action] !== 'function') return true;
+
+    const allowed = policy[action](user, req);
+    if (!allowed) throw new ForbiddenException('policy denied');
+
+    return true;
+  }
+}

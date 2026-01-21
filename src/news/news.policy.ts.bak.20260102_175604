@@ -1,0 +1,21 @@
+﻿import { Injectable } from '@nestjs/common';
+import { UserRole } from '../../common/enums/user-role.enum';
+
+@Injectable()
+export class NewsPolicy {
+  get(user: any) {
+    return true; // publik boleh baca published
+  }
+
+  post(user: any) {
+    return user?.role === UserRole.ADMIN || user?.role === UserRole.SUPERADMIN;
+  }
+
+  put(user: any) {
+    return user?.role === UserRole.ADMIN || user?.role === UserRole.SUPERADMIN;
+  }
+
+  delete(user: any) {
+    return user?.role === UserRole.SUPERADMIN;
+  }
+}

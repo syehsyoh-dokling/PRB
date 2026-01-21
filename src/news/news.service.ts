@@ -1,4 +1,4 @@
-﻿import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+﻿import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SettingsService } from '../settings/settings.service';
@@ -14,7 +14,8 @@ export class NewsService {
 
   private async translateToEnglish(input: { title_id: string; content_id: string }): Promise<{ title_en: string; content_en: string } | null> {
     const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) return null;
+console.log('[news.translate] apiKey_present=', Boolean(apiKey), 'model=', (process.env.OPENAI_MODEL ?? 'gpt-4o-mini'));
+if (!apiKey) return null;
 
     const payload = {
       model: process.env.OPENAI_MODEL ?? 'gpt-4o-mini',
@@ -83,6 +84,14 @@ export class NewsService {
   }
 
 
+  async listByStatus(status: string) {
+    return this.repo.find({
+      where: { status } as any,
+      order: { updated_at: 'DESC' } as any,
+      take: 50,
+    } as any);
+  }
+
   async getPublished(id: string) {
     return this.repo.findOne({ where: { id, status: NewsStatus.PUBLISHED } as any });
   }
@@ -97,10 +106,43 @@ export class NewsService {
     return this.repo.save(post);
   }
 
+  async updateDraft(user: any, id: string, dto: Partial<{ title_id: string; content_id: string; title_en?: string; content_en?: string }>) {
+    const post = await this.repo.findOne({ where: { id } as any });
+    if (!post) throw new NotFoundException('news not found');
+
+    const role = String(user?.role || '').toLowerCase();
+    const isOwner = post.created_by === user.id;
+
+    // Member: only own draft; Admin/Superadmin: can edit (you can tighten later).
+    if (role === 'member' && !isOwner) throw new ForbiddenException();
+    if (post.status !== NewsStatus.DRAFT) throw new BadRequestException('only draft can be edited');
+
+    if (dto.title_id != null) post.title_id = dto.title_id;
+    if (dto.content_id != null) post.content_id = dto.content_id;
+    if (dto.title_en != null) post.title_en = dto.title_en;
+    if (dto.content_en != null) post.content_en = dto.content_en;
+
+    return this.repo.save(post);
+  }
+
+  async deleteDraft(user: any, id: string) {
+    const post = await this.repo.findOne({ where: { id } as any });
+    if (!post) throw new NotFoundException('news not found');
+
+    const role = String(user?.role || '').toLowerCase();
+    const isOwner = post.created_by === user.id;
+
+    if (role === 'member' && !isOwner) throw new ForbiddenException();
+    if (post.status !== NewsStatus.DRAFT) throw new BadRequestException('only draft can be deleted');
+
+    await this.repo.delete({ id } as any);
+    return { success: true };
+  }
+
   async submit(user: any, id: string) {
     const post = await this.repo.findOne({ where: { id } });
     if (!post) throw new NotFoundException('news not found');
-    if (post.created_by !== user.id && user.role !== 'superadmin') throw new ForbiddenException();
+    if (post.created_by !== user.id && !['admin','superadmin'].includes(String(user.role || '').toLowerCase())) throw new ForbiddenException();
 
     if (post.status !== NewsStatus.DRAFT) return post;
 
@@ -110,7 +152,8 @@ export class NewsService {
 
     const autoTranslate = (await this.settings.get('auto_translate_news')) === 'true';
     if (autoApprove && autoTranslate && (!post.title_en || !post.content_en)) {
-      const t = await this.translateToEnglish({ title_id: post.title_id, content_id: post.content_id });
+  console.log('[news.translate] trigger', { where: 'submit', autoApprove, autoTranslate, hasEn: Boolean(post.title_en && post.content_en) });
+  const t = await this.translateToEnglish({ title_id: post.title_id, content_id: post.content_id });
       if (t) {
         post.title_en = t.title_en;
         post.content_en = t.content_en;
@@ -120,17 +163,18 @@ export class NewsService {
     return this.repo.save(post);
   }
 
-  async approve(superadmin: any, id: string) {
+  async approve(user: any, id: string) {
     const post = await this.repo.findOne({ where: { id } });
     if (!post) throw new NotFoundException('news not found');
     if (post.status !== NewsStatus.PENDING) return post;
 
     post.status = NewsStatus.APPROVED;
-    post.approved_by = superadmin.id;
+    post.approved_by = user.id;
 
     const autoTranslate = (await this.settings.get('auto_translate_news')) === 'true';
     if (autoTranslate && (!post.title_en || !post.content_en)) {
-      const t = await this.translateToEnglish({ title_id: post.title_id, content_id: post.content_id });
+  console.log('[news.translate] trigger', { where: 'publish', autoTranslate, hasEn: Boolean(post.title_en && post.content_en) });
+  const t = await this.translateToEnglish({ title_id: post.title_id, content_id: post.content_id });
       if (t) {
         post.title_en = t.title_en;
         post.content_en = t.content_en;
@@ -150,6 +194,10 @@ export class NewsService {
     return this.repo.save(post);
   }
 }
+
+
+
+
 
 
 
