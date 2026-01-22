@@ -6,7 +6,7 @@ export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'text', unique: true })
+  @Column({ type: 'varchar', length: 191 })
   email: string;
 
   @Column({ type: 'text', name: 'password_hash' })
@@ -15,7 +15,7 @@ export class User {
   @Column({ type: 'text', name: 'display_name' })
   displayName: string;
 
-  @Column({ type: 'text', default: UserRole.MEMBER })
+  @Column({ type: 'varchar', length: 32, default: UserRole.MEMBER })
   role: UserRole;
 
   @Column({ type: 'boolean', default: true, name: 'is_active' })
@@ -27,3 +27,5 @@ export class User {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 }
+
+
