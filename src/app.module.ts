@@ -1,4 +1,5 @@
-﻿import { Module } from '@nestjs/common';
+﻿import { HealthController } from './health.controller';
+import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -30,9 +31,9 @@ import { NewsPost } from './news/entities/news-post.entity';
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        type: 'postgres',
+        type: 'mysql',
         host: config.get<string>('DB_HOST') ?? 'localhost',
-        port: parseInt(config.get<string>('DB_PORT') ?? '5432', 10),
+        port: parseInt(config.get<string>('DB_PORT') ?? '3306', 10),
         username: config.get<string>('DB_USER') ?? 'prb_user',
         password: config.get<string>('DB_PASS') ?? 'prb_pass',
         database: config.get<string>('DB_NAME') ?? 'prb_db',
@@ -49,10 +50,12 @@ import { NewsPost } from './news/entities/news-post.entity';
     SettingsModule,
     NewsModule,
   ],
-  controllers: [AdminUsersController],
+  controllers: [AdminUsersController, HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
+
+
 
 
 
