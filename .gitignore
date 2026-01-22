@@ -71,3 +71,6 @@ __dump*/
 
 scripts/
 
+
+scripts/**
+
