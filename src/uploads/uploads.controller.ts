@@ -1,11 +1,15 @@
 ﻿import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PolicyGuard } from '../common/guards/policy.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
 import { Policy } from '../common/decorators/policy.decorator';
+import { Roles } from '../common/decorators/roles.decorator';
+import { UserRole } from '../common/enums/user-role.enum';
 import { UploadsService } from './uploads.service';
 
 @Controller('uploads')
-@UseGuards(JwtAuthGuard, PolicyGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PolicyGuard)
+@Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
 export class UploadsController {
   constructor(private readonly uploads: UploadsService) {}
 
@@ -21,3 +25,4 @@ export class UploadsController {
     return this.uploads.complete(body.objectName, body.uploadedBy ?? null);
   }
 }
+
