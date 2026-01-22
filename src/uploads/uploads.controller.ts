@@ -1,7 +1,7 @@
-﻿import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
+﻿import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PolicyGuard } from '../common/guards/policy.guard';
-import { Policy } from '../common/policy/policy.decorator';
+import { Policy } from '../common/decorators/policy.decorator';
 import { UploadsService } from './uploads.service';
 
 @Controller('uploads')
