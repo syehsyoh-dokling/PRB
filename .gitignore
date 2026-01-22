@@ -54,3 +54,14 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# ===== Forum PRB / API - local artifacts =====
+__dump/
+*.bak_*
+*.bak
+*.dump
+*.sql
+*.log
+hello from presign*
+.DS_Store
+Thumbs.db
