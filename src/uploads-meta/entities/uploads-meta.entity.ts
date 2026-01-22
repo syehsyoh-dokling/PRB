@@ -1,14 +1,15 @@
-﻿import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+﻿import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Index } from 'typeorm';
 
 @Entity({ name: 'uploads' })
+@Index('ux_uploads_bucket_object', ['bucket','objectName'], { unique: true })
 export class UploadsMeta {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: 'varchar', length: 191 })
   bucket: string;
 
-  @Column({ type: 'text', name: 'object_name' })
+  @Column({ type: 'varchar', length: 191, name: 'object_name' })
   objectName: string;
 
   @Column({ type: 'text', nullable: true })
@@ -26,3 +27,6 @@ export class UploadsMeta {
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 }
+
+
+

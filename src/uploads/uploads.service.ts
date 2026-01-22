@@ -34,7 +34,7 @@ export class UploadsService {
     const size = typeof (stat as any).size === 'number' ? String((stat as any).size) : null;
     const contentType = (stat as any).metaData?.['content-type'] ?? null;
 
-    return this.meta.create({
+    return this.meta.createIdempotent({
       bucket: this.bucket,
       objectName,
       etag,
@@ -44,3 +44,4 @@ export class UploadsService {
     } as any);
   }
 }
+
