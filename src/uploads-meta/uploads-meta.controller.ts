@@ -1,4 +1,4 @@
-﻿import { JwtAuthGuard } from '../auth/jwt.guard';
+﻿import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { UseGuards } from '@nestjs/common';
 import { Body, Controller, Delete, Get, Param, Patch, Post, ParseUUIDPipe } from '@nestjs/common';
 import { UploadsMetaService } from './uploads-meta.service';
@@ -35,4 +35,5 @@ export class UploadsMetaController {
     return this.service.remove(id);
   }
 }
+
 

@@ -1,7 +1,7 @@
 ﻿import { Body, Controller, Post } from '@nestjs/common';
 import { UploadsService } from './uploads.service';
 import { UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from '../auth/jwt.guard';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 @Controller('uploads')
 @UseGuards(JwtAuthGuard)
 export class UploadsController {
@@ -17,4 +17,5 @@ export class UploadsController {
     return this.uploads.complete(body.objectName, body.uploadedBy ?? null);
   }
 }
+
 
