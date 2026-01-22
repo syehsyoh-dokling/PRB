@@ -1,5 +1,7 @@
-﻿import { HealthController } from './health.controller';
-import { Module } from '@nestjs/common';
+﻿import { UploadsPolicy } from './uploads/uploads.policy';
+import { PolicyRegistry } from './common/policy/policy.registry';
+import { HealthController } from './health.controller';
+import { Module, OnModuleInit } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -53,7 +55,14 @@ import { NewsPost } from './news/entities/news-post.entity';
   controllers: [AdminUsersController, HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
-export class AppModule {}
+export class AppModule implements OnModuleInit {
+  constructor(private readonly policyRegistry: PolicyRegistry, private readonly uploadsPolicy: UploadsPolicy) {}
+
+  onModuleInit() {
+    this.policyRegistry.register('uploads', this.uploadsPolicy);
+  }
+}
+
 
 
 

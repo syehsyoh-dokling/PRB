@@ -16,7 +16,8 @@ export class UploadsPolicy {
   }
 
   private isAdmin(user: any) {
-    const role = user?.role;
-    return role === 'ADMIN' || role === 'SUPERADMIN';
+    const role = String(user?.role ?? '').toLowerCase();
+    return role === 'admin' || role === 'superadmin';
   }
 }
+
