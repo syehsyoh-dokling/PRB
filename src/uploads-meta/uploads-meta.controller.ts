@@ -1,11 +1,4 @@
-﻿import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { UseGuards } from '@nestjs/common';
-import { Body, Controller, Delete, Get, Param, Patch, Post, ParseUUIDPipe } from '@nestjs/common';
-import { UploadsMetaService } from './uploads-meta.service';
-import { CreateUploadsMetaDto } from './dto/create-uploads-meta.dto';
-import { UpdateUploadsMetaDto } from './dto/update-uploads-meta.dto';
-
-@Controller('uploads-meta')
+﻿ param($m) $m.Value + " param($m) $m.Value + "import { Policy } from '../common/policy/policy.decorator';`r`n" @Controller('uploads-meta')
 @UseGuards(JwtAuthGuard, PolicyGuard)
 export class UploadsMetaController {
   constructor(private readonly service: UploadsMetaService) {}
@@ -40,6 +33,7 @@ export class UploadsMetaController {
     return this.service.remove(id);
   }
 }
+
 
 
 

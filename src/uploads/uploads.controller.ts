@@ -1,9 +1,4 @@
-﻿import { Body, Controller, Post } from '@nestjs/common';
-import { UploadsService } from './uploads.service';
-import { UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-@Controller('uploads')
-@UseGuards(JwtAuthGuard, PolicyGuard)
+﻿ param($m) $m.Value + " param($m) $m.Value + "import { Policy } from '../common/policy/policy.decorator';`r`n" @UseGuards(JwtAuthGuard, PolicyGuard)
 export class UploadsController {
   constructor(private readonly uploads: UploadsService) {}
 
@@ -19,6 +14,7 @@ export class UploadsController {
     return this.uploads.complete(body.objectName, body.uploadedBy ?? null);
   }
 }
+
 
 
 
